@@ -32,7 +32,7 @@ const DEFAULT_CLASSIC_OUTGOING_COLOR = '#e1ffc7';
 const DEFAULT_OUTGOING_TEXT_SELECTION = '#bbde9f';
 const PAWGRAM_PALETTE = {
   light: { accent: '#7C17BE', incoming: '#E5E6EB', outgoing: '#D5C3E6' },
-  dark: { accent: '#D0A6F1', incoming: '#25262D', outgoing: '#4A206A' },
+  dark: { accent: '#9A80D3', incoming: '#25262D', outgoing: '#4A206A' },
 };
 const MONOCHROME_NIGHT_OUTGOING_COLOR = '#313131';
 const DEFAULT_NIGHT_ACCENT = '#3e88f7';
@@ -137,7 +137,7 @@ export function buildThemePalette(
     appSurfaces[1] = '#121318';
     appSurfaces[3] = '#25262D';
   }
-  const chatActive = accent;
+  const chatActive = pawgram && isDark ? '#704AA4' : accent;
   const isTinted = settings?.baseTheme === 'tinted';
   if (isTinted) {
     appSurfaces[0] = multiplyHsv(accent, INCOMING_HSV_MULTIPLIERS);
@@ -153,8 +153,9 @@ export function buildThemePalette(
   const defaultOutgoingFill = pawgram?.outgoing || themeColors['--color-background-own'][themeIndex];
   const outgoingFills = settings?.outgoingColors?.length ? settings.outgoingColors
     : settings ? buildDefaultOutgoingColors(settings) : [defaultOutgoingFill];
-  const primaryForeground = isDark
-    ? getFilledForeground(accent, isTinted ? TINTED_BRIGHTNESS_THRESHOLD : NIGHT_BRIGHTNESS_THRESHOLD) : WHITE;
+  const darkForeground = pawgram ? BLACK
+    : getFilledForeground(accent, isTinted ? TINTED_BRIGHTNESS_THRESHOLD : NIGHT_BRIGHTNESS_THRESHOLD);
+  const primaryForeground = isDark ? darkForeground : WHITE;
   const incoming = buildBubblePalette([incomingFill], appText, accent,
     isTinted ? secondary : isDark ? `${WHITE}80` : LIGHT_INCOMING_SECONDARY);
   if (!isDark) {
