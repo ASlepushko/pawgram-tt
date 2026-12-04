@@ -505,6 +505,10 @@ function getString(langKey: LangKey, count: number) {
     ? (langPackStringValue[pluralSuffix] ?? langPackStringValue.other)
     : langPackStringValue;
 
+  if (langKey === 'LoginQRTitle' && language?.langCode === 'ru') {
+    return 'Вход в Pawgram по QR-коду';
+  }
+
   const clientName = string?.replace(/\bTelegram Web(?: A)?\b/g, 'Pawgram');
   if (langKey === 'AuthTitle' || langKey === 'LoginQRTitle' || langKey === 'LoginQRHelp1') {
     return clientName?.replace(/\bTelegram\b/g, 'Pawgram');
