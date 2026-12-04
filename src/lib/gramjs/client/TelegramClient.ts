@@ -1463,7 +1463,11 @@ class TelegramClient {
 
   // event region
   addEventHandler(callback: CallableFunction, event: EventBuilder) {
-    this._eventBuilders.push([event, callback]);
+    const handler: (typeof this._eventBuilders)[number] = [event, callback];
+    this._eventBuilders.push(handler);
+    return () => {
+      this._eventBuilders = this._eventBuilders.filter((entry) => entry !== handler);
+    };
   }
 
   _handleUpdate(update: Update) {

@@ -268,95 +268,61 @@ async function signInUser(
 async function signInUserWithQrCode(
   client: TelegramClient, apiCredentials: ApiCredentials, authParams: UserAuthParams,
 ): Promise<Api.TypeUser> {
-  let isScanningComplete = false;
-
   const { apiId, apiHash } = apiCredentials;
   const exceptIds = authParams.accountIds?.map((id) => tryParseBigInt(id)).filter(Boolean) || [];
-
   lastUsedMethod = 'qrCode';
 
-  const inputPromise = (async () => {
-    // eslint-disable-next-line no-constant-condition
-    while (1) {
-      if (isScanningComplete) {
-        break;
-      }
-
-      const result = await client.invoke(new Api.auth.ExportLoginToken({
-        apiId,
-        apiHash,
-        exceptIds,
-      }));
-      if (!(result instanceof Api.auth.LoginToken)) {
-        throw new Error('Unexpected');
-      }
-
-      const { token, expires } = result;
-
-      await Promise.race([
-        authParams.qrCode({ token, expires }),
-        sleep((expires - getServerTime()) * 1000),
-      ]);
-    }
-  })();
-
-  const updatePromise = new Promise<void>((resolve) => {
-    client.addEventHandler((update: Api.TypeUpdate) => {
-      if (update instanceof Api.UpdateLoginToken) {
-        resolve();
-      }
-    }, { build: (update: Update) => update });
-  });
+  let notifyScan: NoneToVoidFunction | undefined;
+  const unsubscribe = client.addEventHandler((update: Api.TypeUpdate) => {
+    if (update instanceof Api.UpdateLoginToken) notifyScan?.();
+  }, { build: (update: Update) => update });
 
   try {
-    // Either we receive an update that QR is successfully scanned,
-    // or we receive a rejection caused by user going back to the regular auth form
-    await Promise.race([updatePromise, inputPromise]);
+    while (true) {
+      // Subscribe before exporting so a scan received during the request is still handled.
+      const scan = new Promise<void>((resolve) => {
+        notifyScan = resolve;
+      });
+      const result = await client.invoke(new Api.auth.ExportLoginToken({ apiId, apiHash, exceptIds }));
+      if (result instanceof Api.auth.LoginToken) {
+        const { token, expires } = result;
+        await Promise.race([
+          authParams.qrCode({ token, expires }),
+          scan,
+          sleep(Math.max(0, expires - getServerTime()) * 1000),
+        ]);
+        continue;
+      }
+
+      // A token refresh can return an accepted login even if its update was missed.
+      let accepted: Api.auth.TypeLoginToken = result;
+      if (result instanceof Api.auth.LoginTokenMigrateTo) {
+        await client._switchDC(result.dcId);
+        accepted = await client.invoke(new Api.auth.ImportLoginToken({ token: result.token }));
+      }
+      if (accepted instanceof Api.auth.LoginTokenSuccess && accepted.authorization instanceof Api.auth.Authorization) {
+        return accepted.authorization.user;
+      }
+
+      throw new Error('Unexpected QR login response');
+    }
   } catch (err: unknown) {
     if (err instanceof Error && err.message === 'RESTART_AUTH') {
-      return await signInUser(client, apiCredentials, authParams);
+      return signInUser(client, apiCredentials, authParams);
     }
 
     if (err instanceof PasskeyLoginRequestedError) {
-      return await signInUserWithPasskey(client, apiCredentials, authParams, err.credentialJson);
+      return signInUserWithPasskey(client, apiCredentials, authParams, err.credentialJson);
     }
 
-    throw err;
-  } finally {
-    isScanningComplete = true;
-  }
-
-  try {
-    const result2 = await client.invoke(new Api.auth.ExportLoginToken({
-      apiId,
-      apiHash,
-      exceptIds,
-    }));
-
-    if (result2 instanceof Api.auth.LoginTokenSuccess && result2.authorization instanceof Api.auth.Authorization) {
-      return result2.authorization.user;
-    } else if (result2 instanceof Api.auth.LoginTokenMigrateTo) {
-      await client._switchDC(result2.dcId);
-      const migratedResult = await client.invoke(new Api.auth.ImportLoginToken({
-        token: result2.token,
-      }));
-
-      if (migratedResult instanceof Api.auth.LoginTokenSuccess
-        && migratedResult.authorization instanceof Api.auth.Authorization) {
-        return migratedResult.authorization.user;
-      }
-    }
-  } catch (err: unknown) {
     if (err instanceof RPCError && err.errorMessage === 'SESSION_PASSWORD_NEEDED') {
       return signInWithPassword(client, apiCredentials, authParams);
     }
 
     throw err;
+  } finally {
+    unsubscribe();
   }
-
-  // This is a workaround for TypeScript (never actually reached)
-  // eslint-disable-next-line @typescript-eslint/only-throw-error
-  throw undefined;
 }
 
 export async function obtainPasskeyLoginOption(
