@@ -189,6 +189,7 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
     TG_APP_NAME: env.APP_NAME || 'Pawgram',
     TG_APP_TITLE: appTitle,
     TG_PUBLIC_URL: baseUrl,
+    TG_PAWGRAM_RELAY: env.PAWGRAM_RELAY || '',
     TG_CSP: csp,
     TG_APPLE_ICON: appleIcon,
     TG_SOCIAL_IMAGE_URL: socialImageUrl,

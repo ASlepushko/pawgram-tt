@@ -81,6 +81,14 @@ export default class PromisedWebSockets {
   }
 
   getWebSocketLink(ip: string, port: number, isTestServer?: boolean, isPremium?: boolean) {
+    const relay = import.meta.env.TG_PAWGRAM_RELAY;
+    if (relay) {
+      const url = new URL(relay);
+      url.protocol = 'wss:';
+      url.pathname = `/mtproto/${ip}/apiws${isTestServer ? '_test' : ''}${isPremium ? '_premium' : ''}`;
+      return url.href;
+    }
+
     if (port === 443) {
       return `wss://${ip}:${port}/apiws${isTestServer ? '_test' : ''}${isPremium ? '_premium' : ''}`;
     } else {

@@ -69,6 +69,14 @@ export default class HttpStream {
   }
 
   static getURL(ip: string, port: number, isTestServer?: boolean, isPremium?: boolean) {
+    const relay = import.meta.env.TG_PAWGRAM_RELAY;
+    if (relay) {
+      const url = new URL(relay);
+      url.protocol = 'https:';
+      url.pathname = `/mtproto/${ip}/apiw1${isTestServer ? '_test' : ''}${isPremium ? '_premium' : ''}`;
+      return url.href;
+    }
+
     if (port === 443) {
       return `https://${ip}:${port}/apiw1${isTestServer ? '_test' : ''}${isPremium ? '_premium' : ''}`;
     } else {
