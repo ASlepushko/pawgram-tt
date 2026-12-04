@@ -505,7 +505,11 @@ function getString(langKey: LangKey, count: number) {
     ? (langPackStringValue[pluralSuffix] ?? langPackStringValue.other)
     : langPackStringValue;
 
-  return string;
+  const clientName = string?.replace(/\bTelegram Web(?: A)?\b/g, 'Pawgram');
+  if (langKey === 'AuthTitle' || langKey === 'LoginQRTitle' || langKey === 'LoginQRHelp1') {
+    return clientName?.replace(/\bTelegram\b/g, 'Pawgram');
+  }
+  return clientName;
 }
 
 function processVariable(value: TeactNode | LangFnParametersShape<LangFnOptions>) {

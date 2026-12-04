@@ -108,7 +108,7 @@ export const INITIAL_SHARED_STATE: SharedState = {
     shouldReplaceTextShortcuts: true,
     performance: PREFERS_REDUCED_MOTION ? INITIAL_PERFORMANCE_STATE_MIN : INITIAL_PERFORMANCE_STATE_MED,
     shouldSkipBrowserCloseConfirmation: false,
-    language: 'en',
+    language: 'ru',
     timeFormat: '24h',
     wasTimeFormatSetManually: false,
     isConnectionStatusMinimized: true,
