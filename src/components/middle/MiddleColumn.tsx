@@ -123,6 +123,7 @@ type StateProps = {
   defaultBannedRights?: ApiChatBannedRights;
   pinnedMessagesCount?: number;
   theme: ThemeKey;
+  useTelegramPalette?: boolean;
   serverThemeSettings?: ApiThemeSettings;
   customBackground?: string;
   backgroundColor?: string;
@@ -203,6 +204,7 @@ function MiddleColumn({
   customBackground,
   theme,
   serverThemeSettings,
+  useTelegramPalette,
   backgroundColor,
   patternColor,
   actionMessageBg,
@@ -308,7 +310,9 @@ function MiddleColumn({
   );
 
   const middleColumnRef = useRef<HTMLDivElement>();
-  useChatTheme(middleColumnRef, chatId, theme, serverThemeSettings, withInterfaceAnimations, actionMessageBg);
+  useChatTheme(
+    middleColumnRef, chatId, theme, useTelegramPalette, serverThemeSettings, withInterfaceAnimations, actionMessageBg,
+  );
   const dropAreaHideTimeoutRef = useRef<number>();
   const isViewportAnimatingRef = useRef(false);
   const getIsKeyboardAnimating = useLastCallback(() => isViewportAnimatingRef.current);
@@ -755,6 +759,7 @@ export default memo(withGlobal<OwnProps>(
 
     const state: StateProps = {
       theme,
+      useTelegramPalette: selectSharedSettings(global).useTelegramPalette,
       serverThemeSettings: selectChatThemeSettings(global, currentMessageList?.chatId),
       customBackground,
       backgroundColor,

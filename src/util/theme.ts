@@ -30,6 +30,10 @@ const LIGHT_INCOMING_COLOR = WHITE;
 const NIGHT_INCOMING_COLOR = '#1d1d1d';
 const DEFAULT_CLASSIC_OUTGOING_COLOR = '#e1ffc7';
 const DEFAULT_OUTGOING_TEXT_SELECTION = '#bbde9f';
+const PAWGRAM_PALETTE = {
+  light: { accent: '#7C17BE', incoming: '#E5E6EB', outgoing: '#D5C3E6' },
+  dark: { accent: '#D0A6F1', incoming: '#25262D', outgoing: '#4A206A' },
+};
 const MONOCHROME_NIGHT_OUTGOING_COLOR = '#313131';
 const DEFAULT_NIGHT_ACCENT = '#3e88f7';
 const DEFAULT_NIGHT_OUTGOING_COLORS = ['#a256bf', '#9047ff', '#0771ff'];
@@ -56,6 +60,7 @@ const CLASSIC_SATURATION = 14;
 const CLASSIC_BASE_BRIGHTNESS = 79;
 const CLASSIC_ACCENT_BRIGHTNESS_WEIGHT = 0.21;
 const PALETTE_CACHE = new WeakMap<ApiThemeSettings, Partial<Record<ThemeKey, ThemePalette>>>();
+const PAWGRAM_PALETTE_CACHE: Partial<Record<ThemeKey, ThemePalette>> = {};
 const DEFAULT_PALETTE_CACHE: Partial<Record<ThemeKey, ThemePalette>> = {};
 
 export type ThemePalette = {
@@ -103,12 +108,17 @@ export function setVariable(name: string, lightValueOrGeneral: string, darkValue
 }
 
 // These variables are applied inline alongside the base theme colors
-export function buildThemeColorOverrides(settings?: IThemeSettings, theme: ThemeKey = 'light'): Record<string, string> {
-  return buildThemePalette(theme, settings?.serverThemeSettings).variables;
+export function buildThemeColorOverrides(
+  settings?: IThemeSettings, theme: ThemeKey = 'light', useTelegramPalette?: boolean,
+): Record<string, string> {
+  return buildThemePalette(theme, settings?.serverThemeSettings, useTelegramPalette).variables;
 }
 
-export function buildThemePalette(theme: ThemeKey, settings?: ApiThemeSettings): ThemePalette {
-  const cached = settings ? PALETTE_CACHE.get(settings)?.[theme] : DEFAULT_PALETTE_CACHE[theme];
+export function buildThemePalette(
+  theme: ThemeKey, settings?: ApiThemeSettings, useTelegramPalette?: boolean,
+): ThemePalette {
+  const defaultCache = useTelegramPalette ? DEFAULT_PALETTE_CACHE : PAWGRAM_PALETTE_CACHE;
+  const cached = settings ? PALETTE_CACHE.get(settings)?.[theme] : defaultCache[theme];
   if (cached) return cached;
 
   const isDark = theme === 'dark';
@@ -120,7 +130,13 @@ export function buildThemePalette(theme: ThemeKey, settings?: ApiThemeSettings):
     themeColors['--color-background-selected'][themeIndex],
     themeColors['--color-background-secondary-accent'][themeIndex],
   ];
-  const accent = settings ? buildThemeAccent(settings) : themeColors['--color-primary'][themeIndex];
+  const pawgram = !settings && !useTelegramPalette ? PAWGRAM_PALETTE[theme] : undefined;
+  const accent = settings ? buildThemeAccent(settings) : pawgram?.accent || themeColors['--color-primary'][themeIndex];
+  if (pawgram && isDark) {
+    appSurfaces[0] = '#1A1B20';
+    appSurfaces[1] = '#121318';
+    appSurfaces[3] = '#25262D';
+  }
   const chatActive = accent;
   const isTinted = settings?.baseTheme === 'tinted';
   if (isTinted) {
@@ -133,23 +149,26 @@ export function buildThemePalette(theme: ThemeKey, settings?: ApiThemeSettings):
     : themeColors['--color-text-secondary'][themeIndex];
   const error = settings?.baseTheme === 'tinted' ? '#ff6767' : isDark ? '#eb5545' : '#ff3b30';
   const incomingFill = settings ? buildDefaultIncomingColor(settings, accent)
-    : themeColors['--color-background'][themeIndex];
+    : pawgram?.incoming || themeColors['--color-background'][themeIndex];
+  const defaultOutgoingFill = pawgram?.outgoing || themeColors['--color-background-own'][themeIndex];
   const outgoingFills = settings?.outgoingColors?.length ? settings.outgoingColors
-    : settings ? buildDefaultOutgoingColors(settings) : [themeColors['--color-background-own'][themeIndex]];
+    : settings ? buildDefaultOutgoingColors(settings) : [defaultOutgoingFill];
   const primaryForeground = isDark
     ? getFilledForeground(accent, isTinted ? TINTED_BRIGHTNESS_THRESHOLD : NIGHT_BRIGHTNESS_THRESHOLD) : WHITE;
   const incoming = buildBubblePalette([incomingFill], appText, accent,
     isTinted ? secondary : isDark ? `${WHITE}80` : LIGHT_INCOMING_SECONDARY);
   if (!isDark) {
     incoming.fileDescription = '#999999';
-    incoming.links = DAY_LINK_COLOR;
+    incoming.links = pawgram?.accent || DAY_LINK_COLOR;
   }
   incoming.accentForeground = primaryForeground;
   incoming.controlForeground = primaryForeground;
   const outgoing = buildOutgoingBubblePalette(outgoingFills, isDark, settings?.outboxAccentColor);
+  if (pawgram) outgoing.links = pawgram.accent;
   // Same as iOS: a deeper bubble shade under dark text, translucent white under light text
+  const defaultOutgoingSelection = pawgram ? '#C9B4DF' : DEFAULT_OUTGOING_TEXT_SELECTION;
   const outgoingTextSelection = outgoing.text !== BLACK ? `${WHITE}${TEXT_SELECTION_ALPHA}`
-    : settings ? multiplyHsv(outgoing.fill, OUTGOING_SELECTION_HSV_MULTIPLIERS) : DEFAULT_OUTGOING_TEXT_SELECTION;
+    : settings ? multiplyHsv(outgoing.fill, OUTGOING_SELECTION_HSV_MULTIPLIERS) : defaultOutgoingSelection;
   const variables: Record<string, string> = {};
   buildBubbleVariables(variables, 'incoming', incoming);
   buildBubbleVariables(variables, 'outgoing', outgoing);
@@ -234,7 +253,7 @@ export function buildThemePalette(theme: ThemeKey, settings?: ApiThemeSettings):
     outgoingTextColor: outgoing.text,
   };
   if (settings) PALETTE_CACHE.set(settings, { ...PALETTE_CACHE.get(settings), [theme]: palette });
-  else DEFAULT_PALETTE_CACHE[theme] = palette;
+  else defaultCache[theme] = palette;
   return palette;
 }
 

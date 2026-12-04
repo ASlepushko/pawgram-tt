@@ -12,6 +12,7 @@ export interface SharedState {
 
 export interface SharedSettings {
   shouldUseSystemTheme: boolean;
+  useTelegramPalette?: boolean;
   theme: ThemeKey;
   themes: Partial<Record<ThemeKey, IThemeSettings>>;
   language: string;

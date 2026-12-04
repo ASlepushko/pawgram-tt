@@ -34,7 +34,8 @@
   }
 
   #logo {
-    background: url("../../assets/telegram-logo.svg") center no-repeat;
+    border-radius: 24%;
+    background: url("/icon-192x192.png") center no-repeat;
     background-size: 100%;
   }
 
@@ -178,7 +179,7 @@
 
     border-radius: 50%;
 
-    background-color: var(--color-telegram-blue);
+    background-color: var(--color-primary);
   }
 
   .qr-container {

@@ -46,7 +46,7 @@ export default function buildWebManifestPlugin({ id, isProductionApp }: Options)
 }
 
 function buildManifest(id: string | undefined, isProductionApp: boolean, icons: object[]) {
-  const name = isProductionApp ? 'Telegram Web' : 'Telegram Web Beta';
+  const name = isProductionApp ? 'Pawgram' : 'Pawgram Beta';
 
   return JSON.stringify({
     id,

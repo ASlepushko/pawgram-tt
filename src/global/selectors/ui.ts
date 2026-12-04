@@ -120,7 +120,11 @@ export function selectChatThemePalette<T extends GlobalState>(
   chatId?: string,
   ...[tabId = getCurrentTabId()]: TabArgs<T>
 ) {
-  return buildThemePalette(selectTheme(global), selectChatThemeSettings(global, chatId, tabId));
+  return buildThemePalette(
+    selectTheme(global),
+    selectChatThemeSettings(global, chatId, tabId),
+    selectSharedSettings(global).useTelegramPalette,
+  );
 }
 
 export function selectPeerWallpaper<T extends GlobalState>(

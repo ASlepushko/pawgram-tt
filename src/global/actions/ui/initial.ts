@@ -127,7 +127,7 @@ addCallback((global: GlobalState) => {
   }, tabState.id);
 
   const {
-    messageTextSize, shouldUseSystemTheme, timeFormat, themes,
+    messageTextSize, shouldUseSystemTheme, timeFormat, themes, useTelegramPalette,
   } = selectSharedSettings(global);
 
   const globalTheme = selectTheme(global);
@@ -173,7 +173,7 @@ addCallback((global: GlobalState) => {
 
   const canAnimate = selectCanAnimateInterface(global);
 
-  switchTheme(theme, canAnimate, buildThemeColorOverrides(themes[theme], theme));
+  switchTheme(theme, canAnimate, buildThemeColorOverrides(themes[theme], theme, useTelegramPalette));
   setScrollbarWidthProperty();
 
   // Make sure global has the latest theme. Will cause `switchTheme` on change

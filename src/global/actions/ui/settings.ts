@@ -73,10 +73,15 @@ addCallback((global: GlobalState) => {
   const oldThemeSettings = oldSharedSettings.themes[oldSharedSettings.theme];
 
   if (sharedSettings.theme !== oldSharedSettings.theme
+    || sharedSettings.useTelegramPalette !== oldSharedSettings.useTelegramPalette
     || themeSettings?.serverThemeSettings !== oldThemeSettings?.serverThemeSettings) {
     const withThemeAnimation = document.hasFocus() && selectCanAnimateInterface(global);
-    const palette = buildThemePalette(sharedSettings.theme, themeSettings?.serverThemeSettings);
-    const oldPalette = buildThemePalette(oldSharedSettings.theme, oldThemeSettings?.serverThemeSettings);
+    const palette = buildThemePalette(
+      sharedSettings.theme, themeSettings?.serverThemeSettings, sharedSettings.useTelegramPalette,
+    );
+    const oldPalette = buildThemePalette(
+      oldSharedSettings.theme, oldThemeSettings?.serverThemeSettings, oldSharedSettings.useTelegramPalette,
+    );
     const shouldSnapMessageColors = hasActiveThemeTransition(document.documentElement)
       || !isThemePaletteTransitionSafe(oldPalette, palette);
 

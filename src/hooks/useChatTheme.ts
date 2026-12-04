@@ -12,11 +12,12 @@ export default function useChatTheme(
   containerRef: ElementRef<HTMLDivElement>,
   chatId: string | undefined,
   theme: ThemeKey,
+  useTelegramPalette?: boolean,
   settings?: ApiThemeSettings,
   canAnimate?: boolean,
   serviceBackground?: string,
 ) {
-  const palette = buildThemePalette(theme, settings);
+  const palette = buildThemePalette(theme, settings, useTelegramPalette);
   const variables = useMemo(() => serviceBackground
     ? { ...palette.variables, '--action-message-bg': serviceBackground } : palette.variables,
   [palette, serviceBackground]);

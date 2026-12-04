@@ -34,7 +34,8 @@ type StateProps =
     'shouldReplaceTextShortcuts' |
     'timeFormat' |
     'theme' |
-    'shouldUseSystemTheme'
+    'shouldUseSystemTheme' |
+    'useTelegramPalette'
   )>;
 
 const SettingsGeneral = ({
@@ -44,6 +45,7 @@ const SettingsGeneral = ({
   timeFormat,
   theme,
   shouldUseSystemTheme,
+  useTelegramPalette,
   onReset,
 }: OwnProps & StateProps) => {
   const {
@@ -70,6 +72,15 @@ const SettingsGeneral = ({
     label: lang('EmptyChatAppearanceDark'),
     value: 'dark',
   }];
+
+  const paletteOptions: IRadioOption[] = [
+    { label: 'Pawgram', value: 'pawgram' },
+    { label: 'Telegram', value: 'telegram' },
+  ];
+
+  const handlePaletteChange = useCallback((value: string) => {
+    setSharedSettingOption({ useTelegramPalette: value === 'telegram' });
+  }, []);
 
   const handleMessageTextSizeChange = useCallback((newSize: number) => {
     document.documentElement.style.setProperty(
@@ -125,6 +136,12 @@ const SettingsGeneral = ({
 
       <IslandTitle dir={lang.isRtl ? 'rtl' : undefined}>{lang('ColorTheme')}</IslandTitle>
       <Island>
+        <RadioGroup
+          name="palette"
+          options={paletteOptions}
+          selected={useTelegramPalette ? 'telegram' : 'pawgram'}
+          onChange={handlePaletteChange}
+        />
         <ChatThemesPicker />
         <RadioGroup
           name="theme"
@@ -162,6 +179,7 @@ export default memo(withGlobal<OwnProps>(
     const {
       theme,
       shouldUseSystemTheme,
+      useTelegramPalette,
       shouldReplaceTextShortcuts,
       messageTextSize,
       timeFormat,
@@ -173,6 +191,7 @@ export default memo(withGlobal<OwnProps>(
       timeFormat,
       theme,
       shouldUseSystemTheme,
+      useTelegramPalette,
     };
   },
 )(SettingsGeneral));

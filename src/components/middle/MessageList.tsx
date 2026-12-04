@@ -63,6 +63,7 @@ import {
   selectUserFullInfo,
 } from '../../global/selectors';
 import { selectCurrentMessageList } from '../../global/selectors/messages';
+import { selectSharedSettings } from '../../global/selectors/sharedState';
 import {
   selectLastScrollOffset,
   selectScrollOffset,
@@ -189,6 +190,7 @@ type StateProps = {
   canAnimateTheme?: boolean;
   areOwnGradientColorsAnimated?: boolean;
   theme: ThemeKey;
+  useTelegramPalette?: boolean;
 };
 
 type RenderData = {
@@ -309,6 +311,7 @@ const MessageList = ({
   shouldAutoTranslate,
   reactionPollingPause,
   serverThemeSettings,
+  useTelegramPalette,
   actionMessageBg,
   canAnimateTheme,
   areOwnGradientColorsAnimated,
@@ -331,7 +334,7 @@ const MessageList = ({
   const containerRef = useRef<HTMLDivElement>();
   const bubbleCanvasRef = useRef<HTMLCanvasElement>();
   const { palette, shouldSnapColors } = useChatTheme(
-    containerRef, chatId, theme, serverThemeSettings, canAnimateTheme, actionMessageBg,
+    containerRef, chatId, theme, useTelegramPalette, serverThemeSettings, canAnimateTheme, actionMessageBg,
   );
   const hasOwnGradient = Boolean(palette.outgoingColors);
 
@@ -1661,6 +1664,7 @@ export default memo(withGlobal<OwnProps>(
       canManageBotForumTopics: chat.isBotForum && user?.canManageBotForumTopics,
       shouldScrollToBottom,
       reactionPollingPause: global.reactionPollingPause,
+      useTelegramPalette: selectSharedSettings(global).useTelegramPalette,
       serverThemeSettings: selectChatThemeSettings(global, chatId),
       actionMessageBg: selectActionMessageBg(global, chatId),
       canAnimateTheme: selectCanAnimateInterface(global),
