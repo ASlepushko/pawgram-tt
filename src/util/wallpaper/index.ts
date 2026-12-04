@@ -13,8 +13,8 @@ import {
 import int2hex from '../int2hex';
 
 const DEFAULT_PATTERN_INTENSITY = 50;
-const DEFAULT_LIGHT_PATTERN_COLOR = '#4A8E3A8C';
-const DEFAULT_DARK_PATTERN_COLOR = '#48576166';
+const DEFAULT_LIGHT_PATTERN_COLOR = '#7146918C';
+const DEFAULT_DARK_PATTERN_COLOR = '#67427D66';
 // The user slider scales the wallpaper's own intensity: 100 keeps it as is, 0 hides the pattern
 const MAX_PATTERN_INTENSITY_FACTOR = 100;
 // Multicolor patterns are drawn as tall as the view, but not shorter than this
@@ -30,6 +30,7 @@ const ACTION_MESSAGE_BG_ALPHA = 0.85;
 
 export type DefaultWallpaper = {
   colors: string[];
+  maskedBaseColor?: string;
   patternColor: string;
   intensity: number;
 };
@@ -64,15 +65,16 @@ export const RESET_WALLPAPER_SETTINGS: Partial<IThemeSettings> = {
   patternIntensityFactor: undefined,
 };
 
-// Dark multicolor patterns reveal the gradient through their doodles over a black base
+// Dark multicolor patterns reveal the gradient through their doodles.
 export const DEFAULT_DARK_WALLPAPER: DefaultWallpaper = {
-  colors: ['#4f5bd5', '#962fbf', '#dd6cb9', '#fec496'],
+  colors: ['#6F4190', '#7C17BE', '#9B61BA', '#BD89DA'],
+  maskedBaseColor: '#21142F',
   patternColor: DEFAULT_DARK_PATTERN_COLOR,
   intensity: -DEFAULT_PATTERN_INTENSITY,
 };
 
 export const DEFAULT_LIGHT_WALLPAPER: DefaultWallpaper = {
-  colors: ['#bdcd8c', '#8eba89', '#83b28f', '#c5d3b0'],
+  colors: ['#D5C3E6', '#C9B4DF', '#BEA4D9', '#E6C8F5'],
   patternColor: DEFAULT_LIGHT_PATTERN_COLOR,
   intensity: DEFAULT_PATTERN_INTENSITY,
 };
@@ -112,6 +114,8 @@ export function buildWallpaperRenderModel(theme: ThemeKey, settings: IThemeSetti
   // Single-color patterns keep their original colors and dark mode dims the entire result
   const isDimmedPattern = hasPattern && isDark && colors.length === 1;
 
+  const maskedBaseColor = isDefault ? defaultWallpaper.maskedBaseColor : undefined;
+
   return {
     customBackground,
     colors,
@@ -119,7 +123,7 @@ export function buildWallpaperRenderModel(theme: ThemeKey, settings: IThemeSetti
     patternColor: effectivePatternColor,
     patternIntensity: hasGradient ? scaledPatternIntensity : isDark ? MAX_PATTERN_INTENSITY_FACTOR : intensityFactor,
     patternDimming: isDimmedPattern ? 1 - scaledPatternIntensity / MAX_PATTERN_INTENSITY_FACTOR : undefined,
-    baseColor: isMaskedPattern ? DARK_THEME_BG_COLOR : colors[0],
+    baseColor: isMaskedPattern ? (maskedBaseColor ?? DARK_THEME_BG_COLOR) : colors[0],
     isImage,
     isBlurred: Boolean(isBlurred),
     isDefault,
